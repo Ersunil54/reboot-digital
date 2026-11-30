@@ -1,69 +1,328 @@
-import Image from "next/image";
 
-export default function Home() {
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import Hero from "@/components/Hero";
+import MotionEffects from "@/components/MotionEffects";
+import CinematicScene from "@/components/CinematicScene";
+
+import {
+  getProjects,
+  type WordPressProject,
+} from "@/lib/wordpress";
+
+export default async function Home() {
+  let projects: WordPressProject[] = [];
+
+  try {
+    projects = await getProjects();
+  } catch (error) {
+    console.error("Unable to fetch WordPress projects:", error);
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="cinematic-page">
+      {/* Shared 3D Scene */}
+      <CinematicScene />
+      
+      {/* Scroll Animations */}
+      <MotionEffects />
+
+      {/* Header and Hero */}
+      <Header />
+      <Hero />
+
+      {/* About Section */}
+      <section id="intro" className="intro-section">
+        <div className="section-label">
+          <span className="status-dot"></span>
+          ABOUT REBOOT DIGITAL
+        </div>
+
+        <h2>
+          Ideas into impact.
+          <br />
+          <span>Digital into growth.</span>
+        </h2>
+
+        <p>
+          We combine strategy, design, technology and marketing to
+          help businesses create meaningful digital experiences.
+        </p>
+      </section>
+
+      {/* Portfolio Section */}
+      <section id="portfolio" className="portfolio-section">
+        <div className="section-label">
+          <span className="status-dot"></span>
+          OUR SELECTED WORK
+        </div>
+
+        <div className="portfolio-heading">
+          <h2>
+            Projects that
+            <br />
+            <span>make an impact.</span>
+          </h2>
+
+          <p>
+            Explore our latest digital experiences, web applications
+            and creative solutions.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        {projects.length > 0 ? (
+          <div className="portfolio-grid">
+            {projects.map((project) => {
+              const featuredMedia =
+                project._embedded?.["wp:featuredmedia"]?.[0];
+
+              const image =
+                featuredMedia?.media_details?.sizes?.large?.source_url ||
+                featuredMedia?.source_url;
+
+              const description =
+                project.acf?.short_description ||
+                project.excerpt.rendered
+                  .replace(/<[^>]*>/g, "")
+                  .trim();
+
+              return (
+                <article
+                  className="portfolio-card"
+                  key={project.id}
+                >
+                  <a
+                    className="portfolio-card-link"
+                    href={`/portfolio/${project.slug}`}
+                  >
+                    <div className="portfolio-image">
+                      {image ? (
+                        <img
+                          src={image}
+                          alt={
+                            featuredMedia?.alt_text ||
+                            project.title.rendered
+                          }
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="portfolio-image-placeholder">
+                          REBOOT DIGITAL
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="portfolio-content">
+                      <div className="portfolio-meta">
+                        <span>
+                          {project.acf?.project_category ||
+                            "Digital Project"}
+                        </span>
+
+                        <span>
+                          {project.acf?.project_year || ""}
+                        </span>
+                      </div>
+
+                      <h3>{project.title.rendered}</h3>
+
+                      <p>{description}</p>
+
+                      <span className="portfolio-link">
+                        View Project
+                        <span aria-hidden="true">↗</span>
+                      </span>
+                    </div>
+                  </a>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="portfolio-empty">
+            Our projects are coming soon. Stay tuned!
+          </p>
+        )}
+      </section>
+
+
+      {/* OUR SERVICES */}
+      <section id="services" className="services-section">
+        <div className="section-label">
+          <span className="status-dot"></span>
+          WHAT WE DO
         </div>
-      </main>
-    </div>
+
+        <div className="services-heading">
+          <h2>
+            Our services.
+            <br />
+            <span>Built for growth.</span>
+          </h2>
+
+          <p>
+            From strategy to execution, we create digital solutions
+            that help ambitious businesses move forward.
+          </p>
+        </div>
+
+        <div className="services-grid">
+          <article className="service-card">
+            <span className="service-number">01</span>
+            <div className="service-icon">✳</div>
+            <h3>Web Development</h3>
+            <p>
+              High-performing, responsive websites built around your
+              business goals and customer experience.
+            </p>
+            <span className="service-arrow">↗</span>
+          </article>
+
+          <article className="service-card">
+            <span className="service-number">02</span>
+            <div className="service-icon">⌘</div>
+            <h3>WordPress Solutions</h3>
+            <p>
+              Custom WordPress websites, themes, plugins and
+              scalable CMS experiences.
+            </p>
+            <span className="service-arrow">↗</span>
+          </article>
+
+          <article className="service-card">
+            <span className="service-number">03</span>
+            <div className="service-icon">◈</div>
+            <h3>Shopify & Ecommerce</h3>
+            <p>
+              Conversion-focused online stores, custom Shopify
+              experiences and ecommerce solutions.
+            </p>
+            <span className="service-arrow">↗</span>
+          </article>
+
+          <article className="service-card">
+            <span className="service-number">04</span>
+            <div className="service-icon">◉</div>
+            <h3>UI/UX Design</h3>
+            <p>
+              Intuitive interfaces and meaningful digital experiences
+              designed around your users.
+            </p>
+            <span className="service-arrow">↗</span>
+          </article>
+
+          <article className="service-card">
+            <span className="service-number">05</span>
+            <div className="service-icon">↗</div>
+            <h3>SEO & Google Ads</h3>
+            <p>
+              Search visibility and performance campaigns that help
+              attract the right audience.
+            </p>
+            <span className="service-arrow">↗</span>
+          </article>
+
+          <article className="service-card">
+            <span className="service-number">06</span>
+            <div className="service-icon">◎</div>
+            <h3>Digital Marketing</h3>
+            <p>
+              Social media strategy, campaign management and
+              digital growth solutions.
+            </p>
+            <span className="service-arrow">↗</span>
+          </article>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="faq-section">
+        <div className="faq-layout">
+          <div className="faq-intro">
+            <div className="section-label">
+              <span className="status-dot"></span>
+              GOT QUESTIONS?
+            </div>
+
+            <h2>
+              Frequently
+              <br />
+              <span>asked questions.</span>
+            </h2>
+
+            <p>
+              A few things you might want to know before starting
+              your next digital project with us.
+            </p>
+          </div>
+
+          <div className="faq-list">
+            <details className="faq-item">
+              <summary>
+                What services does Reboot Digital offer?
+                <span className="faq-toggle"></span>
+              </summary>
+              <p>
+                We offer web development, WordPress development,
+                Shopify and ecommerce solutions, UI/UX design,
+                SEO, Google Ads and digital marketing.
+              </p>
+            </details>
+
+            <details className="faq-item">
+              <summary>
+                Can you build a custom WordPress website?
+                <span className="faq-toggle"></span>
+              </summary>
+              <p>
+                Yes. We build custom WordPress websites, themes,
+                plugins and CMS solutions tailored to your business
+                requirements.
+              </p>
+            </details>
+
+            <details className="faq-item">
+              <summary>
+                Do you develop Shopify stores?
+                <span className="faq-toggle"></span>
+              </summary>
+              <p>
+                Yes. We work on Shopify store development, theme
+                customization, ecommerce experiences and
+                integrations.
+              </p>
+            </details>
+
+            <details className="faq-item">
+              <summary>
+                How do we get started with a project?
+                <span className="faq-toggle"></span>
+              </summary>
+              <p>
+                Share your project requirements with our team.
+                We can discuss your goals, scope, timeline and
+                the right approach for your project.
+              </p>
+            </details>
+
+            <details className="faq-item">
+              <summary>
+                Do you provide ongoing support?
+                <span className="faq-toggle"></span>
+              </summary>
+              <p>
+                We can discuss ongoing website maintenance,
+                technical support and digital growth services
+                based on your requirements.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+{/* FOOTER */}
+<Footer />
+
+    </main>
   );
 }
