@@ -1,6 +1,6 @@
 
 const WORDPRESS_URL = (
-  process.env.WORDPRESS_URL || "http://localhost/reboot-cms"
+  process.env.WORDPRESS_URL || "https://dev.designsyouneed.com/"
 ).replace(/\/$/, "");
 
 export type WordPressProject = {
